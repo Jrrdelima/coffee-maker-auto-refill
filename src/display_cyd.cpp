@@ -153,6 +153,12 @@ void drawButton(const UiButton& btn, uint16_t bgColor, uint16_t fgColor, uint8_t
   g_display.drawString(btn.label, r.x + r.w / 2, r.y + r.h / 2);
 }
 
+bool isTestPumpDisabled(const FsmSnapshot& fsm) {
+  return !fsm.highFloatClosed ||
+         fsm.state == RefillerState::FAULT_TIMEOUT ||
+         fsm.state == RefillerState::FAULT_SENSOR;
+}
+
 uint16_t buttonBgColor(const UiButton& btn, const UiController& ui, const FsmSnapshot& fsm) {
   if (ui.currentScreen() == ScreenId::CONFIG) {
     if (btn.cmd == UiCommand::SAVE_AND_EXIT_CONFIG) {
@@ -162,7 +168,10 @@ uint16_t buttonBgColor(const UiButton& btn, const UiController& ui, const FsmSna
       return kColorWarnAmber;
     }
     if (btn.cmd == UiCommand::TEST_PUMP_2S) {
-      return (fsm.fillOrigin == FillOrigin::TEST_2S) ? kColorFillBlue : kColorBtnPrimary;
+      if (fsm.fillOrigin == FillOrigin::TEST_2S) {
+        return kColorFillBlue;
+      }
+      return isTestPumpDisabled(fsm) ? kColorSurface : kColorBtnPrimary;
     }
     if (btn.cmd == UiCommand::NONE && btn.param == -1 && ui.configPage() == 0) {
       return kColorSurface;
@@ -191,6 +200,11 @@ uint16_t buttonBgColor(const UiButton& btn, const UiController& ui, const FsmSna
 
 uint16_t buttonFgColor(const UiButton& btn, const UiController& ui, const FsmSnapshot& fsm) {
   if (ui.currentScreen() == ScreenId::CONFIG) {
+    if (btn.cmd == UiCommand::TEST_PUMP_2S &&
+        fsm.fillOrigin != FillOrigin::TEST_2S &&
+        isTestPumpDisabled(fsm)) {
+      return kColorMuted;
+    }
     if (btn.cmd == UiCommand::NONE && btn.param == -1 && ui.configPage() == 0) {
       return kColorMuted;
     }
@@ -340,7 +354,7 @@ void drawMainInfoBox(const FsmSnapshot& fsm, uint32_t elapsedSec, uint32_t timeo
   g_display.setTextDatum(lgfx::middle_center);
   g_display.setTextSize(2);
   g_display.setTextColor(kColorMuted, kColorSurface);
-  g_display.drawString(fsm.configHold ? "HOLD" : "OFF", kX + kW / 2, kY + 26);
+  g_display.drawString("OFF", kX + kW / 2, kY + 26);
 }
 
 void drawMainButtons(const UiController& ui, const FsmSnapshot& fsm) {
@@ -535,6 +549,8 @@ void displayRender(const UiController& ui, const FsmSnapshot& fsm,
                             (timeoutSec != g_cache.timeoutSec);
   const bool cfgChanged = !configsEqual(cfg, g_cache.cfg);
 
+  const bool configFloatsChanged = (page == 2u) && floatsChanged;
+
   const bool fullClear = forceRedraw || screenChanged ||
                          (screen == ScreenId::CONFIG && pageChanged);
 
@@ -548,7 +564,7 @@ void displayRender(const UiController& ui, const FsmSnapshot& fsm,
       if (!layoutChanged && !fillTimerTick) {
         return;
       }
-    } else if (!cfgChanged && !stateChanged && !originChanged && !floatsChanged) {
+    } else if (!cfgChanged && !stateChanged && !originChanged && !configFloatsChanged) {
       return;
     }
   }
@@ -587,7 +603,7 @@ void displayRender(const UiController& ui, const FsmSnapshot& fsm,
       if (cfgChanged) {
         drawConfigValues(page, cfg);
       }
-      if (originChanged || stateChanged || floatsChanged) {
+      if (originChanged || stateChanged || configFloatsChanged) {
         drawConfigButtons(ui, fsm);
       }
     }

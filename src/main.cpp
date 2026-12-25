@@ -97,11 +97,16 @@ void handleUiCommand(UiCommand cmd, uint32_t nowMs) {
       runSafeCalibration();
       break;
     case UiCommand::FACTORY_RESET:
+      if (g_fsm.snapshot().pumpOn) {
+        g_fsm.requestPauseOrStop(nowMs);
+        hwApplyPump(false, 0u, g_fsmCfg.driverActiveHigh);
+      }
       g_workingCfg = defaultConfig();
       g_activeCfg = g_workingCfg;
       g_fsmCfg = g_activeCfg;
       saveConfigNvs(g_activeCfg);
       g_fsm.updateConfig(g_fsmCfg);
+      hwApplyPump(false, 0u, g_fsmCfg.driverActiveHigh);
       g_forceRedraw = true;
       break;
     case UiCommand::CONFIG_CHANGED:

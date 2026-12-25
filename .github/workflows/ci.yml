@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  native-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compile and run native unit tests
+        run: |
+          set -euo pipefail
+          g++ -std=c++17 -Wall -Wextra -Werror -Ilib/refiller_core tests/test_config.cpp lib/refiller_core/config.cpp -o /tmp/test_config
+          /tmp/test_config
+          g++ -std=c++17 -Wall -Wextra -Werror -Ilib/refiller_core tests/test_refiller_fsm.cpp lib/refiller_core/refiller_fsm.cpp lib/refiller_core/config.cpp -o /tmp/test_refiller_fsm
+          /tmp/test_refiller_fsm
+          g++ -std=c++17 -Wall -Wextra -Werror -Ilib/refiller_core tests/test_ui_model.cpp lib/refiller_core/ui_model.cpp lib/refiller_core/config.cpp -o /tmp/test_ui_model
+          /tmp/test_ui_model
+
+  platformio-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install PlatformIO
+        run: pip install platformio
+      - name: Build cyd_ili9341
+        run: pio run -e cyd_ili9341
+      - name: Build cyd_st7789
+        run: pio run -e cyd_st7789
