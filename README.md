@@ -21,7 +21,7 @@ Toda a operação (status, leitura ao vivo das boias, enchimento manual, pausa s
 | **Mini sensor de nível boia vertical em PP (`ZP4510`)** | 2 | Grau alimentício, montadas na tampa (~25% e ~85%) em lógica *fail-safe* |
 | **Módulo MOSFET optoacoplado `LR7843`** *(ou `D4184` / Relé 5V)* | 1 | MOSFET recomendado para controle PWM silencioso do motor `3,7V` em fonte `5V` (com relé, ajustar `Potencia PWM` para `100%` e `Polaridade` na tela) |
 | **Fonte chaveada `5V DC 3A`** (plug P4 `5,5×2,1 mm`) | 1 | Circuito inteiro opera em baixa tensão segura (`5V DC`) |
-| **Resistores `10 kΩ` (1/4W)** | 2 | 1x **pull-up obrigatório** no `GPIO 35` para `3.3V` + 1x pull-down no `GPIO 27` para `GND` |
+| **Resistores `10 kΩ` (1/4W)** | 2 | 1x **pull-up obrigatório** no `GPIO 35` para `3.3V` + 1x pull-down `10 kΩ` para `GND` no `GPIO 27` (apenas para driver ativo-alto; em relé ativo-baixo, omitir o pull-down e usar pull-up `10 kΩ` para `3.3V`) |
 | **Diodo `1N4007` + Capacitor `1000 µF 16V`** *(ou `470 µF`)* | 1 cada | `1N4007` em antiparalelo no motor (faixa prata no `+`) e capacitor no barramento `5V` próximo à CYD |
 | **Cabo JST 1,25 mm 4 vias** | 2 | Conexão limpa em `CN1` e `P3` sem solda direta na CYD |
 

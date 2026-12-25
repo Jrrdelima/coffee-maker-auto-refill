@@ -21,7 +21,7 @@ O projeto serve para **qualquer cafeteira com reservatório de água manual/remo
 | **Fonte chaveada 5V DC** | 1 | **5V 3A** regulada com plug `P4` (`5,5 × 2,1 mm`) — alimenta simultaneamente a CYD, o driver e o motor |
 | **Mini sensor de nível (boia vertical PP)** | 2 | Modelo `ZP4510` em polipropileno (grau alimentício, ~45 mm, contato reversível) |
 | **Bomba elétrica de galão 10/20L** | 1 | Modelo USB recarregável comum (será modificada para ligar direto no motor interno em 5V) |
-| **Resistores `10 kΩ` (1/4W)** | 2 | 1x **pull-up obrigatório** no `GPIO 35` + 1x pull-down no `GPIO 27` |
+| **Resistores `10 kΩ` (1/4W)** | 2 | 1x **pull-up obrigatório** no `GPIO 35` + 1x pull-down no `GPIO 27` (apenas para driver ativo-alto; em relé ativo-baixo, usar como pull-up para `3.3V`) |
 | **Diodo `1N4007`** | 1 | Proteção *flyback* em antiparalelo nos terminais do motor (alternativa: `1N5819`) |
 | **Capacitor eletrolítico `1000 µF 16V`** | 1 | Ou `470 µF` (`10V`/`16V`) no barramento `5V` próximo à alimentação da CYD (evita quedas de tensão/reset na partida do motor) |
 | **Conector destacável 4 vias** | 1 par | Ex.: `JST SM` ou `XH` 4 vias para desconectar facilmente a tampa ao lavar o reservatório |
@@ -103,20 +103,25 @@ A placa `ESP32-2432S028R` (CYD 2,8") utiliza quase todos os GPIOs internamente p
 
 ```text
 Fonte 5V 3A (Plug P4 5,5x2,1mm)
- ├──(+5V)──┬──► Driver MOSFET LR7843 (VIN / DC+) ──► Motor Bomba (+) ◄──┐
- │         │                                           Motor Bomba (-) ◄──┴── Diodo 1N4007
- │         │                                           (faixa prata/cátodo no + do motor!)
- │         └──► [Capacitor 1000µF 16V (+)] ──► Alimentação 5V da CYD (USB ou pino 5V do P1)
- │              [Capacitor 1000µF 16V (-)] ──► GND comum
- │
- └──(GND)──┬──► Driver MOSFET LR7843 (GND / DC-)
+ ├──(+5V)──┬──► Driver MOSFET LR7843 (VIN / DC+)
+ │         ├──► Motor Bomba (+) ◄──┐ (faixa prata/cátodo)
+ │         │                       ├─ Diodo 1N4007 (antiparalelo nos terminais do motor)
+ │         │    Motor Bomba (-) ───┴──► Driver MOSFET LR7843 (OUT- / LOAD-)
+ │         │    (chaveamento low-side; com relé 5V: +5V -> COM, NO -> Motor (+), Motor (-) -> GND)
+ │         │
+ │         ├──► Alimentação 5V da CYD (direto via USB ou pino 5V do P1)
+ │         │
+ │         └──► (+) [Capacitor 1000µF 16V (ou 470µF) em PARALELO / shunt] (-) ──┐
+ │                                                                              │
+ └──(GND)──┬──► Retorno do Capacitor (-) ◄──────────────────────────────────────┘
+           ├──► Driver MOSFET LR7843 (GND / DC-)
            ├──► GND da CYD (CN1 pino 4 / P3 pino 1 / P1 GND)
-           ├──► Resistor 10 kΩ (pull-down do GPIO 27)
+           ├──► Resistor 10 kΩ (pull-down do GPIO 27 — apenas para driver ativo-alto)
            └──► Fio comum (1 fio de cada mini boia, via conector destacável 4 vias)
 
 Conector CN1 da CYD (JST 1,25 mm — 4 vias):
   Pino 1: 3.3V    ──► [Resistor 10 kΩ pull-up] ──► nó do GPIO 35 (P3 Pino 2 + Boia Inferior)
-  Pino 2: GPIO 27 ──► Sinal do Driver (IN/PWM) + [Resistor 10 kΩ pull-down para GND]
+  Pino 2: GPIO 27 ──► Sinal do Driver (IN/PWM) + [Resistor 10 kΩ pull-down para GND (apenas para driver ativo-alto)]
   Pino 3: GPIO 22 ──► Boia SUPERIOR (~85%)  [INPUT_PULLUP interno no firmware]
   Pino 4: GND     ──► GND comum
 
@@ -132,7 +137,7 @@ Conector P3 da CYD (JST 1,25 mm — 4 vias):
 | Conector | Pino | Sinal (`include/pins.h`) | Ligação obrigatória | Observação |
 |---|---|---|---|---|
 | **`CN1`** | 1 | `3.3V` | Resistor `10 kΩ` → nó do `GPIO 35` | **Não** usar para alimentar bomba/driver |
-| **`CN1`** | 2 | `GPIO 27` (`PIN_PUMP`) | Entrada de sinal do módulo `LR7843`/Relé + `10 kΩ` para `GND` | Pull-down evita disparo no boot/reset |
+| **`CN1`** | 2 | `GPIO 27` (`PIN_PUMP`) | Entrada de sinal do módulo `LR7843`/Relé + `10 kΩ` para `GND` (apenas para driver ativo-alto) | Pull-down evita disparo no boot/reset em driver ativo-alto; para relé ativo-baixo, omita o pull-down e use `10 kΩ` para `3.3V` |
 | **`CN1`** | 3 | `GPIO 22` (`PIN_FLOAT_HIGH`) | 1 fio da **Boia Superior** (outro fio no `GND`) | Usa `INPUT_PULLUP` interno do ESP32 |
 | **`CN1`** | 4 | `GND` | Barramento `GND` comum | — |
 | **`P3`** | 1 | `GND` | Barramento `GND` comum / comum das boias | — |
@@ -143,20 +148,24 @@ Conector P3 da CYD (JST 1,25 mm — 4 vias):
 > [!WARNING]
 > **4 pontos críticos da fiação — confira antes de ligar a fonte:**
 > 1. **Pull-up `10 kΩ` obrigatório no `GPIO 35`:** os pinos `GPIO 34–39` do ESP32 não possuem resistor pull-up interno. Sem o `10 kΩ` ligado entre `P3` pino 2 (`GPIO 35`) e `CN1` pino 1 (`3.3V`), a boia inferior fica flutuando e a bomba pode ligar ou falhar aleatoriamente.
-> 2. **Pull-down `10 kΩ` no `GPIO 27`:** garante nível `0V` firme na entrada do driver `LR7843` durante o boot/reset do ESP32 (quando usar módulo ativo-baixo a relé, ajuste `Polaridade` para `ATIVO BAIXO` na tela).
-> 3. **Capacitor `1000 µF 16V` (ou `470 µF`) no barramento `5V`:** solde respeitando a polaridade (faixa do capacitor no `GND`) o mais próximo possível da entrada de alimentação `5V` da CYD, absorvendo o pico de corrente na partida do motor.
+> 2. **Pull-down `10 kΩ` no `GPIO 27` (apenas para driver ativo-alto):** garante nível `0V` firme na entrada do driver `LR7843` durante o boot/reset do ESP32. Para módulo relé **ativo-baixo**, **não** instale pull-down para `GND` — use pull-up de `10 kΩ` para `3.3V` (veja a nota abaixo).
+> 3. **Capacitor `1000 µF 16V` (ou `470 µF`) em paralelo no barramento `5V`:** solde entre `+5V` (perna `+`) e `GND` (faixa / perna `-`) o mais próximo possível da entrada de alimentação `5V` da CYD, absorvendo o pico de corrente na partida do motor.
 > 4. **Nunca ligue nada no `GPIO 21` (`P3` pino 4):** ele está ligado ao transistor do backlight da tela. Conectar carga ou boia nele pode apagar a tela ou danificar o pino.
 
 > [!NOTE]
 > **Caso use módulo relé `5V` em vez do MOSFET `LR7843`:**
-> - Se o relé for acionado por nível baixo (`LOW`), entre em `CFG → PAG 2/3` na tela e altere `Polaridade` para `ATIVO BAIXO`.
+> - **Ligação da potência do motor:** interrompa o `+5V` usando os contatos **`COM` → `NO`** do relé em série (`+5V` → `COM`, `NO` → `Motor (+)`) e ligue `Motor (-)` direto no `GND` da fonte (mantenha o diodo `1N4007` em antiparalelo nos terminais do motor, faixa prata no `+`).
+> - **Se o relé for acionado por nível baixo (`LOW`):**
+>   - **Omita o resistor pull-down para `GND`** no `GPIO 27` (ele acionaria o relé durante o boot/reset).
+>   - Instale um resistor **pull-up de `10 kΩ` para `3.3V`** no `GPIO 27` (entre `CN1` pino 2 e `CN1` pino 1).
+>   - **Mantenha a alimentação do motor desconectada no primeiro boot** (o firmware padrão inicia em `ATIVO ALTO`), entre em `CFG → PAG 2/3`, altere `Polaridade` para **`ATIVO BAIXO`** e toque em **`SALVAR`** antes de ligar o motor.
 > - Em `CFG → PAG 1/3`, ajuste `Potencia PWM` para **`100%`** (relé mecânico não deve chavear PWM de `1 kHz`!). Nesse caso, valide na bancada se o motor `3,7V` não aquece em excesso alimentado direto em `5V` contínuo (se aquecer, adicione 1 ou 2 diodos `1N5404` em série com o motor para derrubar ~0,7V–1,4V).
 
 ### Checklist — Ligação elétrica
 - [ ] Potência (`+5V` e `GND`) do módulo MOSFET/Relé puxada direto da fonte `5V 3A` (nunca do `3.3V` ou trilhas da CYD).
 - [ ] Resistor `10 kΩ` pull-up instalado entre `GPIO 35` (`P3` pino 2) e `3.3V` (`CN1` pino 1).
-- [ ] Resistor `10 kΩ` pull-down instalado entre `GPIO 27` (`CN1` pino 2) e `GND` (para driver ativo-alto).
-- [ ] Capacitor `470–1000 µF` conectado no barramento `5V` próximo à CYD (polaridade conferida).
+- [ ] Resistor `10 kΩ` no `GPIO 27` (`CN1` pino 2): pull-down para `GND` (apenas para driver ativo-alto) **ou** pull-up para `3.3V` (para relé ativo-baixo).
+- [ ] Capacitor `470–1000 µF` conectado em **paralelo** entre `+5V` e `GND` próximo à CYD (polaridade conferida).
 - [ ] `P3` pino 3 (`GPIO 22`) e `P3` pino 4 (`GPIO 21`) isolados / sem nenhum fio ligado.
 - [ ] CYD (em case) e driver alojados em local seco, longe de respingos e da tampa do reservatório.
 
@@ -241,7 +250,7 @@ No diretório raiz do repositório:
 
 ### 5.3 Mapa das 3 páginas de configuração (`CFG`) na tela
 
-Ao tocar em **`CFG`** no canto superior direito da tela principal, o sistema entra em modo de configuração (indicado por `HOLD` na caixa `BOMBA` — o acionamento automático fica suspenso até você sair tocando em **`SALVAR`**):
+Ao tocar em **`CFG`** no canto superior direito da tela principal, a tela muda diretamente para **`CONFIG` (`PAG 1/3`)** e o acionamento automático fica suspenso até você sair tocando em **`SALVAR`**:
 
 | Página | Parâmetro / Botão na tela | Faixa / Opções | Padrão | Uso principal |
 |---|---|---|---|---|
@@ -275,7 +284,7 @@ Execute esta sequência na bancada usando uma jarra ou o próprio reservatório 
      - Após `1 s`, o banner deve ficar vermelho exibindo **`ERRO: SENSOR BOIA`** (`FAULT_SENSOR`) com a bomba travada desligada.
    - Com a boia superior ainda levantada (`OK`), toque em **`RESETAR ERRO`** para limpar a falha e voltar a **`PRONTO (CHEIO)`**.
 3. **Teste de pulso `TESTAR 2S`:**
-   - Toque em **`CFG`** (a caixa `BOMBA` muda para `HOLD`, mantendo o modo automático suspenso), solte a boia superior para baixo (`BOIA SUP: BAIXO`) e garanta que a mangueira está dentro do recipiente de teste.
+   - Toque em **`CFG`** (a tela muda diretamente para `CONFIG`, mantendo o modo automático suspenso), solte a boia superior para baixo (posição `BAIXO`) e garanta que a mangueira está dentro do recipiente de teste.
    - Navegue com `PROX >` → `PROX >` até `PAG 3/3` e toque em **`TESTAR 2S`**.
    - **Confirme:**
      - O cabeçalho mostra `TESTE 2S`, a bomba roda suavemente por 2 segundos e desliga.

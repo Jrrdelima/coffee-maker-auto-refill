@@ -86,7 +86,7 @@ O reservatório de água da **Nescafé Dolce Gusto Genio S Basic** tem capacidad
 | **Fonte 5V DC 3A (ou ≥ 2A regulada)** | 1 | Fonte fechada comercial 5V 3A + cabo/conector para derivar 5V para a placa e para o driver da bomba |
 | **Cabo JST 1,25 mm (MX 1.25) 4 vias** | 2 | A CYD normalmente acompanha apenas 1 cabinho; comprar 1 extra para usar `CN1` e `P3` sem soldar na placa |
 | **Conector destacável 4 vias (ex.: JST SM ou XH)** | 1 par | Para poder desconectar o chicote da tampa facilmente quando quiser |
-| **Resistor `10 kΩ` (1/4W)** | 2 | 1x **pull-up obrigatório** no `GPIO 35` (não tem pull-up interno) + 1x pull-down no `GPIO 27` (garante bomba desligada no boot) |
+| **Resistor `10 kΩ` (1/4W)** | 2 | 1x **pull-up obrigatório** no `GPIO 35` (não tem pull-up interno) + 1x pull-down no `GPIO 27` (apenas para driver ativo-alto; em relé ativo-baixo, usar como pull-up para `3.3V`) |
 | **Diodo `1N4007` ou `1N5819`** | 1 | Diodo *flyback* em antiparalelo nos terminais do motor |
 | **Capacitor eletrolítico `470 µF` a `1000 µF` (10V/16V)** | 1 | Desacoplamento no barramento 5V próximo à alimentação da CYD (evita queda de tensão/reset quando a bomba parte) |
 | **Haste/tubo rígido grau alimentício (PP ou inox 304)** | 1 (~15 cm) | Para descer a boia inferior até ~25% da altura interna do tanque |
@@ -98,17 +98,25 @@ A `ESP32-2432S028R` expõe **exatamente 3 GPIOs livres** nos conectores traseiro
 
 ```text
 Fonte 5V (3A)
- ├──(+)──┬──► Módulo MOSFET/Relé (VIN potência) ──► Motor Bomba (+ / -) ◄── Diodo 1N4007 (antiparalelo)
- │       │
- │       └──► [Cap 470–1000µF] ──► CYD alimentação 5V (via USB ou pino 5V do conector P1)
- │
- └──(-)──┬──► GND Módulo MOSFET/Relé
-         ├──► GND CYD (CN1 pino 4 / P3 pino 1 / P1 GND)
-         └──► Comum (1 fio de cada mini boia)
+ ├──(+5V)──┬──► Módulo MOSFET LR7843 (VIN / DC+)
+ │         ├──► Motor Bomba (+) ◄──┐ (faixa prata/cátodo)
+ │         │                       ├─ Diodo 1N4007 (antiparalelo nos terminais do motor)
+ │         │    Motor Bomba (-) ───┴──► Módulo MOSFET LR7843 (OUT- / LOAD-)
+ │         │    (low-side; com relé 5V: +5V -> COM, NO -> Motor (+), Motor (-) -> GND)
+ │         │
+ │         ├──► CYD alimentação 5V (direto via USB ou pino 5V do conector P1)
+ │         │
+ │         └──► (+) [Cap 470–1000µF 16V em PARALELO / shunt] (-) ──┐
+ │                                                                │
+ └──(GND)──┬──► Retorno do Cap (-) ◄──────────────────────────────┘
+           ├──► GND Módulo MOSFET/Relé (GND / DC-)
+           ├──► GND CYD (CN1 pino 4 / P3 pino 1 / P1 GND)
+           ├──► Resistor 10kΩ pull-down do GPIO 27 (apenas para driver ativo-alto)
+           └──► Comum (1 fio de cada mini boia)
 
 Conector CN1 da CYD (JST 1,25 mm - 4 vias):
   Pino 1: 3.3V    ──► [Resistor 10kΩ pull-up] ──► nó do GPIO 35 (Boia Inferior)
-  Pino 2: GPIO 27 ──► Sinal do Driver da Bomba (+ [Resistor 10kΩ pull-down] para GND se ativo-alto)
+  Pino 2: GPIO 27 ──► Sinal do Driver da Bomba (+ [Resistor 10kΩ pull-down para GND — apenas para driver ativo-alto])
   Pino 3: GPIO 22 ──► Boia SUPERIOR (~85%)  [INPUT_PULLUP interno]
   Pino 4: GND     ──► GND comum
 
