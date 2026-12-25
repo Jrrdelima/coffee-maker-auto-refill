@@ -1,0 +1,36 @@
+# PlatformIO
+.pio/
+.pioenvs/
+.piolibdeps/
+.clang_complete
+compile_commands.json
+
+# Arduino IDE
+*.hex
+*.elf
+*.bin
+*.ino.cpp
+
+# Native C++ build & test artifacts
+build/
+*.o
+*.obj
+*.out
+*.exe
+tests/bin/
+
+# IDE & Editors
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Local secrets (caso Wi-Fi seja adicionado no futuro)
+include/secrets.h
+.env
