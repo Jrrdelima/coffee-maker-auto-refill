@@ -268,12 +268,15 @@ Execute esta sequência na bancada usando uma jarra ou o próprio reservatório 
    - Levante manualmente o flutuador superior: `BOIA SUP` deve mudar para `OK`.
 2. **Teste de segurança de fio/conector solto (*fail-safe*):**
    - Desconecte o chicote destacável da tampa (simulando tampa removida ou fio rompido):
-     - Ambas as leituras devem ir para `OK` (`HIGH`) e a caixa `BOMBA` deve permanecer em `OFF` — a bomba **nunca** pode ligar sozinha.
-   - Reconecte o chicote, mantenha a boia inferior em `BAIXO` e levante apenas a boia superior para `OK` (simulando fio rompido só na boia superior):
-     - Após `1 s`, o banner deve ficar vermelho exibindo **`ERRO: SENSOR BOIA`** com a bomba travada desligada. Abaixe a boia superior e toque em **`RESETAR ERRO`** para retornar.
+     - Ambas as leituras devem ir para `OK` (`HIGH`).
+   - Com o chicote ainda desconectado, toque em **`RETOMAR`** para sair de `PAUSADO` e voltar ao modo ativo (`IDLE` — banner verde **`PRONTO (CHEIO)`**):
+     - Confirme que a caixa `BOMBA` permanece em `OFF` — mesmo fora do modo pausado, cabo desconectado **nunca** pode ligar a bomba.
+   - Agora, em modo ativo (`IDLE`), segure o flutuador inferior embaixo (`BAIXO`), segure o flutuador superior levantado (`OK`, simulando fio rompido apenas na boia superior) e reconecte o chicote:
+     - Após `1 s`, o banner deve ficar vermelho exibindo **`ERRO: SENSOR BOIA`** (`FAULT_SENSOR`) com a bomba travada desligada.
+   - Com a boia superior ainda levantada (`OK`), toque em **`RESETAR ERRO`** para limpar a falha e voltar a **`PRONTO (CHEIO)`**.
 3. **Teste de pulso `TESTAR 2S`:**
-   - Garanta que `BOIA SUP` está em `BAIXO` (flutuador superior baixo) e a mangueira está dentro do recipiente de teste.
-   - Entre em `CFG` → `PROX >` → `PROX >` (`PAG 3/3`) e toque em **`TESTAR 2S`**.
+   - Toque em **`CFG`** (a caixa `BOMBA` muda para `HOLD`, mantendo o modo automático suspenso), solte a boia superior para baixo (`BOIA SUP: BAIXO`) e garanta que a mangueira está dentro do recipiente de teste.
+   - Navegue com `PROX >` → `PROX >` até `PAG 3/3` e toque em **`TESTAR 2S`**.
    - **Confirme:**
      - O cabeçalho mostra `TESTE 2S`, a bomba roda suavemente por 2 segundos e desliga.
      - A tela **não pisca nem reinicia** na partida do motor (confirma que o capacitor `470–1000 µF` e a fonte `5V 3A` estão segurando o pico).
