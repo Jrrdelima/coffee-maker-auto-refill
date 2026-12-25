@@ -199,15 +199,51 @@ void testSensorFaultProtection() {
   assert(fsm.snapshot().state == RefillerState::FAULT_SENSOR);
   assert(fsm.snapshot().pumpOn == false);
 
-  // LOW+HIGH durante FILLING também trava em FAULT_SENSOR após 1000 ms.
+  // LOW+HIGH durante FILLING (AUTO) corta bomba em 300 ms e preserva timer até 1000 ms (FAULT_SENSOR).
   RefillerFsm fsm2(defaultConfig());
   startAutoFill(fsm2, 0);
   fsm2.tick(kLowHigh, 2000);
-  fsm2.tick(kLowHigh, 2900);
+  fsm2.tick(kLowHigh, 2299);
   assert(fsm2.snapshot().state == RefillerState::FILLING);
+  assert(fsm2.snapshot().pumpOn == true);
+  fsm2.tick(kLowHigh, 2300);
+  assert(fsm2.snapshot().state == RefillerState::IDLE);
+  assert(fsm2.snapshot().pumpOn == false);
+  fsm2.tick(kLowHigh, 2999);
+  assert(fsm2.snapshot().state == RefillerState::IDLE);
+  assert(fsm2.snapshot().pumpOn == false);
   fsm2.tick(kLowHigh, 3000);
   assert(fsm2.snapshot().state == RefillerState::FAULT_SENSOR);
   assert(fsm2.snapshot().pumpOn == false);
+
+  // LOW+HIGH durante FILLING (MANUAL) também corta em 300 ms e trava em FAULT_SENSOR em 1000 ms.
+  RefillerFsm fsmManual(defaultConfig());
+  fsmManual.tick(kHighLow, 0);
+  fsmManual.requestManualFill(100);
+  assert(fsmManual.snapshot().state == RefillerState::FILLING);
+  fsmManual.tick(kLowHigh, 500);
+  fsmManual.tick(kLowHigh, 799);
+  assert(fsmManual.snapshot().state == RefillerState::FILLING);
+  fsmManual.tick(kLowHigh, 800);
+  assert(fsmManual.snapshot().state == RefillerState::IDLE);
+  assert(fsmManual.snapshot().pumpOn == false);
+  fsmManual.tick(kLowHigh, 1499);
+  assert(fsmManual.snapshot().state == RefillerState::IDLE);
+  fsmManual.tick(kLowHigh, 1500);
+  assert(fsmManual.snapshot().state == RefillerState::FAULT_SENSOR);
+  assert(fsmManual.snapshot().pumpOn == false);
+
+  // LOW+HIGH durante FILLING que retorna a HIGH+HIGH após o corte de 300 ms não gera FAULT_SENSOR.
+  RefillerFsm fsmTransient(defaultConfig());
+  startAutoFill(fsmTransient, 0);
+  fsmTransient.tick(kLowHigh, 2000);
+  fsmTransient.tick(kLowHigh, 2300);
+  assert(fsmTransient.snapshot().state == RefillerState::IDLE);
+  assert(fsmTransient.snapshot().pumpOn == false);
+  fsmTransient.tick(kHighHigh, 2900);
+  fsmTransient.tick(kHighHigh, 3500);
+  assert(fsmTransient.snapshot().state == RefillerState::IDLE);
+  assert(fsmTransient.snapshot().pumpOn == false);
 
   // Em PAUSED, LOW+HIGH não gera alarme espúrio enquanto o usuário lava o tanque.
   RefillerFsm fsm3(defaultConfig());
@@ -397,7 +433,28 @@ void testPumpTest2s() {
     assert(fsm.snapshot().pumpOn == false);
   }
 
-  // LOW+HIGH por 1000 ms durante TEST_2S (mesmo saindo de PAUSED) entra em FAULT_SENSOR.
+  // LOW+HIGH durante TEST_2S vindo de IDLE corta em 300 ms e preserva timer até FAULT_SENSOR em 1000 ms.
+  {
+    RefillerFsm fsm(defaultConfig());
+    fsm.tick(kLowLow, 0);
+    fsm.setConfigHold(true, 100);
+    fsm.requestPumpTest2s(300);
+    assert(fsm.snapshot().state == RefillerState::FILLING);
+    fsm.tick(kLowHigh, 400);
+    fsm.tick(kLowHigh, 699);
+    assert(fsm.snapshot().state == RefillerState::FILLING);
+    assert(fsm.snapshot().pumpOn == true);
+    fsm.tick(kLowHigh, 700);
+    assert(fsm.snapshot().state == RefillerState::IDLE);
+    assert(fsm.snapshot().pumpOn == false);
+    fsm.tick(kLowHigh, 1399);
+    assert(fsm.snapshot().state == RefillerState::IDLE);
+    fsm.tick(kLowHigh, 1400);
+    assert(fsm.snapshot().state == RefillerState::FAULT_SENSOR);
+    assert(fsm.snapshot().pumpOn == false);
+  }
+
+  // LOW+HIGH durante TEST_2S vindo de PAUSED corta em 300 ms e retorna a PAUSED com bomba desligada.
   {
     RefillerFsm fsm(defaultConfig());
     fsm.tick(kLowLow, 0);
@@ -406,10 +463,14 @@ void testPumpTest2s() {
     fsm.requestPumpTest2s(300);
     assert(fsm.snapshot().state == RefillerState::FILLING);
     fsm.tick(kLowHigh, 400);
-    fsm.tick(kLowHigh, 1399);
+    fsm.tick(kLowHigh, 699);
     assert(fsm.snapshot().state == RefillerState::FILLING);
+    assert(fsm.snapshot().pumpOn == true);
+    fsm.tick(kLowHigh, 700);
+    assert(fsm.snapshot().state == RefillerState::PAUSED);
+    assert(fsm.snapshot().pumpOn == false);
     fsm.tick(kLowHigh, 1400);
-    assert(fsm.snapshot().state == RefillerState::FAULT_SENSOR);
+    assert(fsm.snapshot().state == RefillerState::PAUSED);
     assert(fsm.snapshot().pumpOn == false);
   }
 

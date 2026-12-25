@@ -169,10 +169,7 @@ void RefillerFsm::tickIdle(const SensorInput& in, uint32_t nowMs) {
 }
 
 void RefillerFsm::tickFilling(const SensorInput& in, uint32_t nowMs) {
-  // LOW+HIGH is an impossible float state; check it before stop debounce so
-  // TEST_2S and active fills deterministically latch FAULT_SENSOR after 1 s.
   if (in.lowFloatClosed && !in.highFloatClosed) {
-    stopTimerActive_ = false;
     if (!faultTimerActive_) {
       faultTimerActive_ = true;
       faultStartMs_ = nowMs;
@@ -184,14 +181,25 @@ void RefillerFsm::tickFilling(const SensorInput& in, uint32_t nowMs) {
     faultTimerActive_ = false;
   }
 
-  if (!in.lowFloatClosed && !in.highFloatClosed) {
+  // Stop as soon as the upper float stays HIGH for 300 ms (fail-safe for both
+  // HIGH+HIGH and LOW+HIGH). When returning to IDLE with LOW+HIGH still active,
+  // preserve the fault timer so FAULT_SENSOR still latches at 1000 ms total.
+  if (!in.highFloatClosed) {
     if (!stopTimerActive_) {
       stopTimerActive_ = true;
       stopStartMs_ = nowMs;
     } else if (elapsedAtLeast(nowMs, stopStartMs_, kDebounceStopMs)) {
       const RefillerState target =
           (fillOrigin_ == FillOrigin::TEST_2S) ? preTestState_ : RefillerState::IDLE;
+      const bool preserveFaultTimer =
+          (target == RefillerState::IDLE && in.lowFloatClosed && !in.highFloatClosed);
+      const bool savedFaultActive = faultTimerActive_;
+      const uint32_t savedFaultStartMs = faultStartMs_;
       stopPumpTo(target, nowMs);
+      if (preserveFaultTimer) {
+        faultTimerActive_ = savedFaultActive;
+        faultStartMs_ = savedFaultStartMs;
+      }
       return;
     }
   } else {
