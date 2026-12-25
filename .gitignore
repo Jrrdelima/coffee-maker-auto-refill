@@ -34,3 +34,6 @@ desktop.ini
 # Local secrets (caso Wi-Fi seja adicionado no futuro)
 include/secrets.h
 .env
+
+# Git worktrees
+.worktrees/
