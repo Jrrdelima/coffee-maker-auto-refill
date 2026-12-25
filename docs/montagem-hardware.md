@@ -99,7 +99,14 @@ Coloque o multímetro na escala de **continuidade (bipe)** (ou resistência `Ω`
 
 A placa `ESP32-2432S028R` (CYD 2,8") utiliza quase todos os GPIOs internamente para o display SPI, controlador de toque `XPT2046`, cartão SD, LED RGB e backlight. Restam **apenas 3 GPIOs livres** nos conectores traseiros `CN1` e `P3` (conforme [`include/pins.h`](../include/pins.h)).
 
-### Diagrama de interligação
+### Diagrama visual e versão interativa de bancada
+
+> [!TIP]
+> Para facilitar a soldagem na bancada, abra [`docs/esquema-eletrico.html`](esquema-eletrico.html) no navegador (PC ou celular): você pode clicar nos filtros para destacar **um circuito por vez** (`+5V`, `GND`, `GPIO 27/LR7843`, `Boia Superior`, `Boia Inferior`), marcar o checklist interativo e imprimir em PDF.
+
+![Esquema Elétrico — ESP32-2432S028R CYD](esquema-eletrico.svg)
+
+### Diagrama de interligação (texto)
 
 ```text
 Fonte 5V 3A (Plug P4 5,5x2,1mm)

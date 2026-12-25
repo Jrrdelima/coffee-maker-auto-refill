@@ -8,9 +8,12 @@ Toda a operação (status, leitura ao vivo das boias, enchimento manual, pausa s
 
 ## Documentação do Projeto
 
+- **Esquema Elétrico Visual (SVG) e Guia Interativo de Bancada (HTML):** [docs/esquema-eletrico.svg](docs/esquema-eletrico.svg) • [docs/esquema-eletrico.html](docs/esquema-eletrico.html) *(abra no navegador para destacar cada circuito individualmente e marcar o checklist)*
 - **Guia Prático de Montagem Física, Elétrica e Calibração em Bancada:** [docs/montagem-hardware.md](docs/montagem-hardware.md)
 - **Especificação / Design completo:** [docs/superpowers/specs/2026-12-25-abastecedor-dolce-gusto-design.md](docs/superpowers/specs/2026-12-25-abastecedor-dolce-gusto-design.md)
 - **Plano de Implementação:** [docs/superpowers/plans/2026-12-25-abastecedor-dolce-gusto.md](docs/superpowers/plans/2026-12-25-abastecedor-dolce-gusto.md)
+
+![Esquema Elétrico — ESP32-2432S028R CYD + LR7843 + 2 Boias ZP4510](docs/esquema-eletrico.svg)
 
 ## Resumo do Hardware e Pinagem
 

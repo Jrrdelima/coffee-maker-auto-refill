@@ -1,0 +1,324 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1240 800" width="1240" height="800" font-family="Inter, Segoe UI, Roboto, Arial, sans-serif">
+  <defs>
+    <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="arrow-orange" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#ea580c"/>
+    </marker>
+    <marker id="arrow-purple" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 10 5 L 0 9 z" fill="#7c3aed"/>
+    </marker>
+    <filter id="shadow" x="-4%" y="-4%" width="108%" height="108%">
+      <feDropShadow dx="0" dy="2" stdDeviation="3" flood-color="#0f172a" flood-opacity="0.10"/>
+    </filter>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1240" height="800" fill="#f8fafc" rx="12"/>
+  <rect x="14" y="14" width="1212" height="772" fill="#ffffff" stroke="#cbd5e1" stroke-width="1.5" rx="10"/>
+
+  <!-- Header -->
+  <rect x="14" y="14" width="1212" height="62" fill="#0f172a" rx="10"/>
+  <rect x="14" y="56" width="1212" height="20" fill="#0f172a"/>
+  <text x="36" y="42" fill="#ffffff" font-size="20" font-weight="700">Esquema Elétrico — Abastecedor Automático de Cafeteira (ESP32-2432S028R CYD)</text>
+  <text x="36" y="64" fill="#94a3b8" font-size="13">Circuito 100% em 5V DC • Driver MOSFET LR7843 (chaveamento low-side) • 2 mini boias ZP4510 em lógica fail-safe</text>
+
+  <!-- Legend -->
+  <g transform="translate(36, 90)" font-size="12" font-weight="600">
+    <line x1="0" y1="8" x2="26" y2="8" stroke="#dc2626" stroke-width="4"/><text x="32" y="12" fill="#1e293b">+5V Potência</text>
+    <line x1="130" y1="8" x2="156" y2="8" stroke="#1e293b" stroke-width="4"/><text x="162" y="12" fill="#1e293b">GND Comum</text>
+    <line x1="258" y1="8" x2="284" y2="8" stroke="#d97706" stroke-width="3.5"/><text x="290" y="12" fill="#1e293b">3.3V (pull-up)</text>
+    <line x1="395" y1="8" x2="421" y2="8" stroke="#ea580c" stroke-width="3.5"/><text x="427" y="12" fill="#1e293b">GPIO 27 (PWM Bomba)</text>
+    <line x1="585" y1="8" x2="611" y2="8" stroke="#7c3aed" stroke-width="3.5"/><text x="617" y="12" fill="#1e293b">OUT- Motor (-)</text>
+    <line x1="726" y1="8" x2="752" y2="8" stroke="#2563eb" stroke-width="3.5"/><text x="758" y="12" fill="#1e293b">GPIO 22 (Boia Sup 85%)</text>
+    <line x1="922" y1="8" x2="948" y2="8" stroke="#16a34a" stroke-width="3.5"/><text x="954" y="12" fill="#1e293b">GPIO 35 (Boia Inf 25%)</text>
+  </g>
+
+  <!-- ==================== BLOCKS ==================== -->
+
+  <!-- 1. Power Supply 5V 3A -->
+  <g filter="url(#shadow)" transform="translate(40, 140)">
+    <rect width="190" height="140" rx="10" fill="#fef2f2" stroke="#dc2626" stroke-width="2"/>
+    <rect width="190" height="32" rx="10" fill="#dc2626"/>
+    <rect y="18" width="190" height="14" fill="#dc2626"/>
+    <text x="95" y="21" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="700">FONTE 5V 3A</text>
+    <text x="95" y="54" text-anchor="middle" fill="#7f1d1d" font-size="12" font-weight="600">Plug P4 (5,5×2,1 mm)</text>
+    <text x="95" y="72" text-anchor="middle" fill="#991b1b" font-size="11">Centro: +5V | Borda: GND</text>
+    <circle cx="190" cy="95" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+    <text x="176" y="99" text-anchor="end" fill="#dc2626" font-size="12" font-weight="700">+5V</text>
+    <circle cx="190" cy="122" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+    <text x="176" y="126" text-anchor="end" fill="#1e293b" font-size="12" font-weight="700">GND</text>
+  </g>
+
+  <!-- 2. Capacitor 1000uF 16V (SHUNT / PARALLEL!) -->
+  <g filter="url(#shadow)" transform="translate(278, 172)">
+    <rect width="128" height="106" rx="8" fill="#eff6ff" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="5,3"/>
+    <text x="64" y="18" text-anchor="middle" fill="#1d4ed8" font-size="11" font-weight="700">EM PARALELO</text>
+    <!-- Capacitor symbol -->
+    <line x1="64" y1="26" x2="64" y2="46" stroke="#dc2626" stroke-width="3"/>
+    <line x1="42" y1="46" x2="86" y2="46" stroke="#1e293b" stroke-width="3"/>
+    <path d="M 42 58 Q 64 50 86 58" fill="none" stroke="#1e293b" stroke-width="3"/>
+    <line x1="64" y1="54" x2="64" y2="76" stroke="#1e293b" stroke-width="3"/>
+    <text x="80" y="41" fill="#dc2626" font-size="13" font-weight="700">+</text>
+    <text x="80" y="71" fill="#1e293b" font-size="14" font-weight="700">−</text>
+    <text x="64" y="90" text-anchor="middle" fill="#1e293b" font-size="11.5" font-weight="700">1000 µF 16V</text>
+    <text x="64" y="102" text-anchor="middle" fill="#475569" font-size="10">perto da CYD</text>
+  </g>
+
+  <!-- 3. ESP32-2432S028R (CYD 2.8") -->
+  <g filter="url(#shadow)" transform="translate(460, 140)">
+    <rect width="340" height="390" rx="12" fill="#fefce8" stroke="#ca8a04" stroke-width="2.5"/>
+    <rect width="340" height="44" rx="12" fill="#eab308"/>
+    <rect y="28" width="340" height="16" fill="#eab308"/>
+    <text x="170" y="20" text-anchor="middle" fill="#0f172a" font-size="15" font-weight="800">ESP32-2432S028R (CYD 2,8")</text>
+    <text x="170" y="37" text-anchor="middle" fill="#422006" font-size="11.5" font-weight="600">Tela Touch Resistiva 320×240 • Alimentação 5V</text>
+
+    <!-- 5V USB / P1 input -->
+    <rect x="16" y="58" width="150" height="58" rx="6" fill="#ffffff" stroke="#94a3b8" stroke-width="1.5"/>
+    <text x="91" y="75" text-anchor="middle" fill="#334155" font-size="11.5" font-weight="700">Entrada 5V (USB ou P1)</text>
+    <circle cx="0" cy="87" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+    <text x="26" y="91" fill="#dc2626" font-size="11.5" font-weight="700">5V (VIN)</text>
+    <circle cx="0" cy="105" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+    <text x="26" y="109" fill="#1e293b" font-size="11.5" font-weight="700">GND</text>
+
+    <!-- Display icon -->
+    <rect x="182" y="58" width="142" height="58" rx="6" fill="#0f172a" stroke="#334155" stroke-width="1.5"/>
+    <text x="253" y="80" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">AUTO REFILL</text>
+    <text x="253" y="96" text-anchor="middle" fill="#4ade80" font-size="10">PRONTO (CHEIO)</text>
+    <text x="253" y="109" text-anchor="middle" fill="#94a3b8" font-size="9">Backlight = GPIO 21</text>
+
+    <!-- Connector CN1 -->
+    <rect x="16" y="132" width="308" height="114" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="2"/>
+    <text x="28" y="151" fill="#0369a1" font-size="12.5" font-weight="800">CONECTOR CN1 (JST 1,25 mm — 4 vias)</text>
+    <text x="36" y="172" fill="#b45309" font-size="12" font-weight="700">Pino 1: 3.3V</text>
+    <text x="150" y="172" fill="#64748b" font-size="11">→ Pull-up 10 kΩ p/ GPIO 35</text>
+    <text x="36" y="194" fill="#ea580c" font-size="12" font-weight="700">Pino 2: GPIO 27</text>
+    <text x="150" y="194" fill="#64748b" font-size="11">→ Sinal PWM do LR7843</text>
+    <text x="36" y="216" fill="#2563eb" font-size="12" font-weight="700">Pino 3: GPIO 22</text>
+    <text x="150" y="216" fill="#64748b" font-size="11">→ Boia Superior (85%)</text>
+    <text x="36" y="238" fill="#1e293b" font-size="12" font-weight="700">Pino 4: GND</text>
+    <text x="150" y="238" fill="#64748b" font-size="11">→ GND Comum</text>
+
+    <!-- CN1 pin dots (left & right) -->
+    <circle cx="340" cy="168" r="6" fill="#d97706" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="0" cy="190" r="6" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="340" cy="212" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="340" cy="234" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Connector P3 -->
+    <rect x="16" y="260" width="308" height="114" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+    <text x="28" y="279" fill="#15803d" font-size="12.5" font-weight="800">CONECTOR P3 (JST 1,25 mm — 4 vias)</text>
+    <text x="36" y="300" fill="#1e293b" font-size="12" font-weight="700">Pino 1: GND</text>
+    <text x="150" y="300" fill="#64748b" font-size="11">→ GND Comum / Boias</text>
+    <text x="36" y="322" fill="#16a34a" font-size="12" font-weight="700">Pino 2: GPIO 35</text>
+    <text x="150" y="322" fill="#64748b" font-size="11">→ Boia Inf (25%) + Pull-up!</text>
+    <text x="36" y="344" fill="#dc2626" font-size="12" font-weight="700">Pino 3: GPIO 22</text>
+    <text x="150" y="344" fill="#dc2626" font-size="11" font-weight="700">✖ NÃO CONECTAR (espelho CN1)</text>
+    <text x="36" y="366" fill="#dc2626" font-size="12" font-weight="700">Pino 4: GPIO 21</text>
+    <text x="150" y="366" fill="#dc2626" font-size="11" font-weight="700">✖ NÃO CONECTAR (Backlight!)</text>
+
+    <!-- P3 pin dots -->
+    <circle cx="340" cy="296" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="340" cy="318" r="6" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <!-- 4. LR7843 MOSFET Module -->
+  <g filter="url(#shadow)" transform="translate(40, 390)">
+    <rect width="270" height="190" rx="10" fill="#fff7ed" stroke="#ea580c" stroke-width="2"/>
+    <rect width="270" height="36" rx="10" fill="#ea580c"/>
+    <rect y="20" width="270" height="16" fill="#ea580c"/>
+    <text x="135" y="23" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">MÓDULO MOSFET LR7843</text>
+    <text x="135" y="54" text-anchor="middle" fill="#9a3412" font-size="11.5" font-weight="600">Optoacoplado 3,3V • Chaveamento Low-Side</text>
+
+    <!-- Control side (top right) -->
+    <rect x="135" y="68" width="122" height="54" rx="6" fill="#ffffff" stroke="#fdba74" stroke-width="1.5"/>
+    <text x="196" y="83" text-anchor="middle" fill="#9a3412" font-size="10.5" font-weight="700">Sinal (ESP32)</text>
+    <text x="246" y="99" text-anchor="end" fill="#ea580c" font-size="11.5" font-weight="700">PWM / IN</text>
+    <text x="246" y="116" text-anchor="end" fill="#1e293b" font-size="11.5" font-weight="700">GND</text>
+    <circle cx="270" cy="95" r="6" fill="#ea580c" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="270" cy="112" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Power input (left) -->
+    <rect x="12" y="68" width="112" height="54" rx="6" fill="#ffffff" stroke="#fca5a5" stroke-width="1.5"/>
+    <text x="68" y="83" text-anchor="middle" fill="#991b1b" font-size="10.5" font-weight="700">Entrada 5V</text>
+    <text x="22" y="99" fill="#dc2626" font-size="11.5" font-weight="700">DC+ / V+</text>
+    <text x="22" y="116" fill="#1e293b" font-size="11.5" font-weight="700">DC- / GND</text>
+    <circle cx="0" cy="95" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="0" cy="112" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Load output (bottom) -->
+    <rect x="12" y="132" width="246" height="46" rx="6" fill="#f5f3ff" stroke="#7c3aed" stroke-width="1.5"/>
+    <text x="135" y="148" text-anchor="middle" fill="#5b21b6" font-size="10.5" font-weight="700">Saída para Carga (Motor)</text>
+    <text x="72" y="168" text-anchor="middle" fill="#dc2626" font-size="11.5" font-weight="700">LOAD+ (+5V)</text>
+    <text x="198" y="168" text-anchor="middle" fill="#7c3aed" font-size="11.5" font-weight="700">LOAD- / OUT-</text>
+    <circle cx="72" cy="190" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="198" cy="190" r="6" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+  </g>
+
+  <!-- Pull-down Resistor 10k (GPIO 27 -> GND) -->
+  <g transform="translate(338, 422)">
+    <rect x="0" y="0" width="96" height="58" rx="6" fill="#fff7ed" stroke="#ea580c" stroke-width="1.5" stroke-dasharray="4,2"/>
+    <text x="48" y="16" text-anchor="middle" fill="#9a3412" font-size="10.5" font-weight="700">R2: 10 kΩ</text>
+    <text x="48" y="30" text-anchor="middle" fill="#ea580c" font-size="10" font-weight="700">Pull-Down</text>
+    <text x="48" y="44" text-anchor="middle" fill="#475569" font-size="9.5">GPIO 27 → GND</text>
+    <text x="48" y="54" text-anchor="middle" fill="#64748b" font-size="8.5">(driver ativo-alto)</text>
+  </g>
+
+  <!-- 5. Gallon Pump Motor + 1N4007 Flyback Diode -->
+  <g filter="url(#shadow)" transform="translate(40, 636)">
+    <rect width="380" height="122" rx="10" fill="#f5f3ff" stroke="#7c3aed" stroke-width="2"/>
+    <rect width="380" height="32" rx="10" fill="#7c3aed"/>
+    <rect y="18" width="380" height="14" fill="#7c3aed"/>
+    <text x="190" y="21" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="700">MOTOR BOMBA DE GALÃO (3,7V–5V) + DIODO 1N4007</text>
+
+    <!-- Motor circle -->
+    <circle cx="135" cy="78" r="28" fill="#ffffff" stroke="#5b21b6" stroke-width="2.5"/>
+    <text x="135" y="75" text-anchor="middle" fill="#4c1d95" font-size="15" font-weight="800">M</text>
+    <text x="135" y="91" text-anchor="middle" fill="#6d28d9" font-size="9.5" font-weight="600">5V DC</text>
+    <text x="86" y="69" fill="#dc2626" font-size="14" font-weight="800">+</text>
+    <text x="176" y="69" fill="#7c3aed" font-size="16" font-weight="800">−</text>
+    <circle cx="72" cy="0" r="6" fill="#dc2626" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="198" cy="0" r="6" fill="#7c3aed" stroke="#ffffff" stroke-width="2"/>
+    <line x1="72" y1="6" x2="72" y2="78" stroke="#dc2626" stroke-width="3.5"/>
+    <line x1="72" y1="78" x2="107" y2="78" stroke="#dc2626" stroke-width="3.5"/>
+    <line x1="198" y1="6" x2="198" y2="78" stroke="#7c3aed" stroke-width="3.5"/>
+    <line x1="163" y1="78" x2="198" y2="78" stroke="#7c3aed" stroke-width="3.5"/>
+
+    <!-- Diode 1N4007 in antiparallel -->
+    <rect x="220" y="42" width="146" height="68" rx="6" fill="#ffffff" stroke="#ef4444" stroke-width="1.5"/>
+    <text x="293" y="57" text-anchor="middle" fill="#b91c1c" font-size="11" font-weight="800">Diodo 1N4007 (Flyback)</text>
+    <!-- Diode symbol pointing left to + -->
+    <line x1="242" y1="75" x2="344" y2="75" stroke="#1e293b" stroke-width="2"/>
+    <polygon points="304,67 304,83 284,75" fill="#1e293b"/>
+    <line x1="282" y1="66" x2="282" y2="84" stroke="#94a3b8" stroke-width="4"/>
+    <text x="255" y="96" text-anchor="middle" fill="#dc2626" font-size="10" font-weight="700">Faixa prata → (+)</text>
+    <text x="330" y="96" text-anchor="middle" fill="#7c3aed" font-size="10" font-weight="700">Preto → (−)</text>
+    <text x="293" y="106" text-anchor="middle" fill="#64748b" font-size="9">Em antiparalelo nos 2 pinos do motor</text>
+  </g>
+
+  <!-- 6. Pull-up Resistor 10k (3.3V -> GPIO 35) -->
+  <g filter="url(#shadow)" transform="translate(838, 286)">
+    <rect width="122" height="66" rx="8" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+    <text x="61" y="18" text-anchor="middle" fill="#92400e" font-size="11.5" font-weight="800">R1: 10 kΩ</text>
+    <text x="61" y="33" text-anchor="middle" fill="#b45309" font-size="11" font-weight="700">PULL-UP OBRIGATÓRIO</text>
+    <text x="61" y="48" text-anchor="middle" fill="#78350f" font-size="10">3.3V (CN1.1) → GPIO 35</text>
+    <text x="61" y="60" text-anchor="middle" fill="#92400e" font-size="9">GPIO 35 não tem pull-up!</text>
+  </g>
+
+  <!-- 7. Lid / Water Tank with 2 ZP4510 Floats -->
+  <g filter="url(#shadow)" transform="translate(996, 140)">
+    <rect width="208" height="420" rx="12" fill="#f0f9ff" stroke="#0284c7" stroke-width="2"/>
+    <rect width="208" height="44" rx="12" fill="#0284c7"/>
+    <rect y="28" width="208" height="16" fill="#0284c7"/>
+    <text x="104" y="20" text-anchor="middle" fill="#ffffff" font-size="13.5" font-weight="800">TAMPA DO RESERVATÓRIO</text>
+    <text x="104" y="37" text-anchor="middle" fill="#bae6fd" font-size="11">2× Mini Boias PP (ZP4510)</text>
+
+    <!-- Upper Float -->
+    <rect x="16" y="62" width="176" height="120" rx="8" fill="#ffffff" stroke="#2563eb" stroke-width="2"/>
+    <text x="104" y="82" text-anchor="middle" fill="#1d4ed8" font-size="12.5" font-weight="800">BOIA SUPERIOR (~85%)</text>
+    <text x="104" y="100" text-anchor="middle" fill="#334155" font-size="11">Fio 1 → GPIO 22 (CN1.3)</text>
+    <text x="104" y="116" text-anchor="middle" fill="#334155" font-size="11">Fio 2 → GND Comum</text>
+    <rect x="26" y="128" width="156" height="44" rx="5" fill="#eff6ff"/>
+    <text x="104" y="144" text-anchor="middle" fill="#1e40af" font-size="10.5" font-weight="700">Orientação Fail-Safe:</text>
+    <text x="104" y="158" text-anchor="middle" fill="#1e3a8a" font-size="10">Baixa = FECHADA (LOW)</text>
+    <text x="104" y="169" text-anchor="middle" fill="#1e3a8a" font-size="10">Cheia = ABERTA (HIGH)</text>
+    <circle cx="0" cy="96" r="6" fill="#2563eb" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="0" cy="116" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Lower Float -->
+    <rect x="16" y="204" width="176" height="130" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+    <text x="104" y="224" text-anchor="middle" fill="#15803d" font-size="12.5" font-weight="800">BOIA INFERIOR (~25%)</text>
+    <text x="104" y="242" text-anchor="middle" fill="#334155" font-size="11">Na haste PP / Inox 304</text>
+    <text x="104" y="258" text-anchor="middle" fill="#334155" font-size="11">Fio 1 → GPIO 35 (P3.2)</text>
+    <text x="104" y="274" text-anchor="middle" fill="#334155" font-size="11">Fio 2 → GND Comum</text>
+    <rect x="26" y="284" width="156" height="42" rx="5" fill="#f0fdf4"/>
+    <text x="104" y="299" text-anchor="middle" fill="#166534" font-size="10.5" font-weight="700">Orientação Fail-Safe:</text>
+    <text x="104" y="313" text-anchor="middle" fill="#14532d" font-size="10">Baixa = FECHADA (LOW)</text>
+    <text x="104" y="323" text-anchor="middle" fill="#14532d" font-size="10">Subiu = ABERTA (HIGH)</text>
+    <circle cx="0" cy="256" r="6" fill="#16a34a" stroke="#ffffff" stroke-width="2"/>
+    <circle cx="0" cy="274" r="6" fill="#1e293b" stroke="#ffffff" stroke-width="2"/>
+
+    <!-- Silicone hose note -->
+    <rect x="16" y="348" width="176" height="58" rx="6" fill="#e0f2fe" stroke="#0284c7" stroke-width="1.2"/>
+    <text x="104" y="366" text-anchor="middle" fill="#0369a1" font-size="11" font-weight="700">Mangueira de Silicone</text>
+    <text x="104" y="381" text-anchor="middle" fill="#0c4a6e" font-size="10">Ponta ACIMA da boia sup.</text>
+    <text x="104" y="395" text-anchor="middle" fill="#0c4a6e" font-size="10">(quebra de ar / sem sifão)</text>
+  </g>
+
+  <!-- 8. Summary / Safety Box (Bottom Right) -->
+  <g filter="url(#shadow)" transform="translate(460, 584)">
+    <rect width="744" height="174" rx="10" fill="#f8fafc" stroke="#475569" stroke-width="1.8"/>
+    <rect width="744" height="32" rx="10" fill="#334155"/>
+    <rect y="18" width="744" height="14" fill="#334155"/>
+    <text x="20" y="21" fill="#ffffff" font-size="13" font-weight="700">CONFERÊNCIA RÁPIDA ANTES DE LIGAR NA TOMADA</text>
+
+    <text x="20" y="54" fill="#0f172a" font-size="12" font-weight="700">1. Alimentação separada da potência:</text>
+    <text x="255" y="54" fill="#334155" font-size="12">Puxe +5V e GND do LR7843 direto da Fonte 5V 3A — nunca do 3.3V da CYD.</text>
+
+    <text x="20" y="78" fill="#0f172a" font-size="12" font-weight="700">2. Capacitor 1000 µF em PARALELO:</text>
+    <text x="255" y="78" fill="#334155" font-size="12">Perna longa (+) no +5V, faixa (−) no GND. Jamais ligue em série!</text>
+
+    <text x="20" y="102" fill="#0f172a" font-size="12" font-weight="700">3. Pull-up 10 kΩ no GPIO 35:</text>
+    <text x="255" y="102" fill="#334155" font-size="12">Obrigatório entre CN1.1 (3.3V) e P3.2 (GPIO 35) — evita leitura flutuante.</text>
+
+    <text x="20" y="126" fill="#0f172a" font-size="12" font-weight="700">4. P3 pinos 3 e 4 LIVRES:</text>
+    <text x="255" y="126" fill="#334155" font-size="12">Deixe GPIO 22 (P3.3) e GPIO 21 (P3.4 / Backlight) completamente desligados.</text>
+
+    <text x="20" y="150" fill="#0f172a" font-size="12" font-weight="700">5. Fail-Safe garantido:</text>
+    <text x="255" y="150" fill="#334155" font-size="12">Desconectar o chicote da tampa (ambas abertas = HIGH) sempre desliga a bomba.</text>
+  </g>
+
+  <!-- ==================== WIRES ==================== -->
+
+  <!-- +5V RED BUS -->
+  <!-- From Fonte +5V (230, 235) to CYD 5V (460, 227) with branch to Cap (+) and LR7843 DC+ -->
+  <path d="M 230 235 L 254 235 L 254 156 L 342 156 L 342 198" fill="none" stroke="#dc2626" stroke-width="3.8"/>
+  <path d="M 342 156 L 428 156 L 428 227 L 460 227" fill="none" stroke="#dc2626" stroke-width="3.8" marker-end="url(#arrow-red)"/>
+  <!-- Branch down to LR7843 DC+ (40, 485) -->
+  <path d="M 254 235 L 254 328 L 22 328 L 22 485 L 40 485" fill="none" stroke="#dc2626" stroke-width="3.8" marker-end="url(#arrow-red)"/>
+  <circle cx="254" cy="235" r="4.5" fill="#dc2626"/>
+  <circle cx="342" cy="156" r="4.5" fill="#dc2626"/>
+
+  <!-- GND BLACK BUS -->
+  <!-- From Fonte GND (230, 262) -> Cap (-) (342, 248->295) -> CYD GND (460, 245) & down to LR7843 -->
+  <path d="M 230 262 L 264 262 L 264 295 L 438 295 L 438 245 L 460 245" fill="none" stroke="#1e293b" stroke-width="3.8"/>
+  <path d="M 342 248 L 342 295" fill="none" stroke="#1e293b" stroke-width="3.5"/>
+  <circle cx="342" cy="295" r="4.5" fill="#1e293b"/>
+  <!-- GND to LR7843 DC- (40, 502) -->
+  <path d="M 264 295 L 264 344 L 30 344 L 30 502 L 40 502" fill="none" stroke="#1e293b" stroke-width="3.8"/>
+  <circle cx="264" cy="295" r="4.5" fill="#1e293b"/>
+  <!-- GND to LR7843 signal GND (310, 502) and R2 pull-down -->
+  <path d="M 310 502 L 386 502 L 386 480" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <path d="M 386 502 L 438 502 L 438 295" fill="none" stroke="#1e293b" stroke-width="3"/>
+  <circle cx="386" cy="502" r="4" fill="#1e293b"/>
+  <circle cx="438" cy="295" r="4.5" fill="#1e293b"/>
+
+  <!-- GPIO 27 ORANGE (CYD CN1.2 at 460, 330 -> LR7843 PWM at 310, 485 + tap to R2 pull-down) -->
+  <path d="M 460 330 L 386 330 L 386 422" fill="none" stroke="#ea580c" stroke-width="3.5"/>
+  <path d="M 386 330 L 326 330 L 326 485 L 310 485" fill="none" stroke="#ea580c" stroke-width="3.5" marker-end="url(#arrow-orange)"/>
+  <circle cx="386" cy="330" r="4.5" fill="#ea580c"/>
+
+  <!-- LR7843 LOAD+ (112, 580) -> Motor + (112, 636) -->
+  <path d="M 112 580 L 112 636" fill="none" stroke="#dc2626" stroke-width="4" marker-end="url(#arrow-red)"/>
+  <!-- LR7843 LOAD- (238, 580) -> Motor - (238, 636) -->
+  <path d="M 238 580 L 238 636" fill="none" stroke="#7c3aed" stroke-width="4" marker-end="url(#arrow-purple)"/>
+
+  <!-- 3.3V GOLD (CN1.1 at 800, 308 -> R1 pull-up at 899, 286) -->
+  <path d="M 800 308 L 899 308 L 899 286" fill="none" stroke="#d97706" stroke-width="3.5"/>
+
+  <!-- GPIO 22 BLUE (CN1.3 at 800, 352 -> Boia Superior at 996, 236) -->
+  <path d="M 800 352 L 826 352 L 826 236 L 996 236" fill="none" stroke="#2563eb" stroke-width="3.5"/>
+
+  <!-- GPIO 35 GREEN (P3.2 at 800, 458 -> junction with R1 pull-up bottom at 899, 352 -> Boia Inferior at 996, 396) -->
+  <path d="M 800 458 L 899 458 L 899 352" fill="none" stroke="#16a34a" stroke-width="3.5"/>
+  <path d="M 899 396 L 996 396" fill="none" stroke="#16a34a" stroke-width="3.5"/>
+  <circle cx="899" cy="396" r="4.5" fill="#16a34a"/>
+
+  <!-- GND BLACK RIGHT SIDE (CN1.4 at 800, 374 + P3.1 at 800, 436 -> Boia Sup GND at 996, 256 & Boia Inf GND at 996, 414) -->
+  <path d="M 800 374 L 972 374 L 972 256 L 996 256" fill="none" stroke="#1e293b" stroke-width="3.2"/>
+  <path d="M 800 436 L 972 436 L 972 374" fill="none" stroke="#1e293b" stroke-width="3.2"/>
+  <path d="M 972 414 L 996 414" fill="none" stroke="#1e293b" stroke-width="3.2"/>
+  <circle cx="972" cy="374" r="4.5" fill="#1e293b"/>
+  <circle cx="972" cy="414" r="4.5" fill="#1e293b"/>
+</svg>
