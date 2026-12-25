@@ -53,7 +53,7 @@ class LGFX : public lgfx::LGFX_Device {
   LGFX() {
     {
       auto cfg = bus_instance_.config();
-      cfg.spi_host = HSPI_HOST;
+      cfg.spi_host = SPI2_HOST;
       cfg.spi_mode = 0;
       cfg.freq_write = 40000000;
       cfg.freq_read = 16000000;
@@ -99,7 +99,7 @@ class LGFX : public lgfx::LGFX_Device {
       cfg.pin_int = TOUCH_IRQ;
       cfg.bus_shared = false;
       cfg.offset_rotation = 0;
-      cfg.spi_host = VSPI_HOST;
+      cfg.spi_host = SPI3_HOST;
       cfg.freq = 1000000;
       cfg.pin_sclk = TOUCH_SCLK;
       cfg.pin_mosi = TOUCH_MOSI;
