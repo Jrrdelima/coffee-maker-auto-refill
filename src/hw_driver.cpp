@@ -15,22 +15,42 @@ constexpr uint32_t kBacklightPwmFreqHz = 5000;
 #if !defined(ESP_ARDUINO_VERSION_MAJOR) || (ESP_ARDUINO_VERSION_MAJOR < 3)
 constexpr uint8_t kPumpLedcChannel = 0;
 constexpr uint8_t kBacklightLedcChannel = 1;
-
-uint32_t computePumpOffDuty(bool activeHigh) {
-  return activeHigh ? 0U : kPwmMaxDuty;
-}
 #endif
 
 constexpr uint32_t kWdtTimeoutSec = 8;
 
 bool g_lastActiveHigh = true;
+bool g_pumpLedcAttached = false;
 bool g_wdtSubscribed = false;
 
-void writePumpRawDuty(uint32_t duty) {
+void writePumpDcLevel(uint8_t level) {
+  // Pre-load GPIO output register before detaching LEDC so transition stays glitch-free.
+  digitalWrite(PIN_PUMP, level);
+  if (g_pumpLedcAttached) {
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+    ledcDetach(PIN_PUMP);
+#else
+    ledcDetachPin(PIN_PUMP);
+#endif
+    g_pumpLedcAttached = false;
+  }
+  pinMode(PIN_PUMP, OUTPUT);
+  digitalWrite(PIN_PUMP, level);
+}
+
+void writePumpPwmDuty(uint32_t duty) {
+#if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
+  if (!g_pumpLedcAttached) {
+    ledcAttach(PIN_PUMP, kPumpPwmFreqHz, kPwmResolutionBits);
+    g_pumpLedcAttached = true;
+  }
   ledcWrite(PIN_PUMP, duty);
 #else
   ledcWrite(kPumpLedcChannel, duty);
+  if (!g_pumpLedcAttached) {
+    ledcAttachPin(PIN_PUMP, kPumpLedcChannel);
+    g_pumpLedcAttached = true;
+  }
 #endif
 }
 
@@ -57,24 +77,20 @@ void ensureWatchdogSubscribed() {
 
 void hwInit(const RefillerConfig& cfg) {
   g_lastActiveHigh = cfg.driverActiveHigh;
+  g_pumpLedcAttached = false;
 
-  // Latch safe OFF logic level BEFORE enabling output driver or attaching LEDC.
+  // Keep PIN_PUMP as plain GPIO OUTPUT at the inactive DC level on boot;
+  // LEDC is attached on demand only for partial PWM (<100%), preventing boot glitches.
   const uint8_t inactiveLevel = cfg.driverActiveHigh ? LOW : HIGH;
-  digitalWrite(PIN_PUMP, inactiveLevel);
-  pinMode(PIN_PUMP, OUTPUT);
-  digitalWrite(PIN_PUMP, inactiveLevel);
+  writePumpDcLevel(inactiveLevel);
 
   pinMode(PIN_FLOAT_HIGH, INPUT_PULLUP);
   pinMode(PIN_FLOAT_LOW, INPUT);  // GPIO 35 is input-only without internal pull-up.
 
 #if defined(ESP_ARDUINO_VERSION_MAJOR) && (ESP_ARDUINO_VERSION_MAJOR >= 3)
-  ledcAttach(PIN_PUMP, kPumpPwmFreqHz, kPwmResolutionBits);
   ledcAttach(PIN_BACKLIGHT, kBacklightPwmFreqHz, kPwmResolutionBits);
 #else
   ledcSetup(kPumpLedcChannel, kPumpPwmFreqHz, kPwmResolutionBits);
-  ledcWrite(kPumpLedcChannel, computePumpOffDuty(cfg.driverActiveHigh));
-  ledcAttachPin(PIN_PUMP, kPumpLedcChannel);
-
   ledcSetup(kBacklightLedcChannel, kBacklightPwmFreqHz, kPwmResolutionBits);
   ledcAttachPin(PIN_BACKLIGHT, kBacklightLedcChannel);
 #endif
@@ -107,17 +123,19 @@ SensorInput hwReadSensors() {
 void hwApplyPump(bool on, uint8_t dutyPct, bool activeHigh) {
   g_lastActiveHigh = activeHigh;
 
-  uint32_t rawDuty = 0;
-  if (on && dutyPct > 0U) {
-    if (dutyPct >= 100U) {
-      rawDuty = kPwmMaxDuty;
-    } else {
-      rawDuty = (static_cast<uint32_t>(dutyPct) * kPwmMaxDuty + 50U) / 100U;
-    }
+  if (!on || dutyPct == 0U) {
+    writePumpDcLevel(activeHigh ? LOW : HIGH);
+    return;
   }
 
+  if (dutyPct >= 100U) {
+    writePumpDcLevel(activeHigh ? HIGH : LOW);
+    return;
+  }
+
+  const uint32_t rawDuty = (static_cast<uint32_t>(dutyPct) * kPwmMaxDuty + 50U) / 100U;
   const uint32_t ledcDuty = activeHigh ? rawDuty : (kPwmMaxDuty - rawDuty);
-  writePumpRawDuty(ledcDuty);
+  writePumpPwmDuty(ledcDuty);
 }
 
 void hwSetBacklight(uint8_t pct) {
